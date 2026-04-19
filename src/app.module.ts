@@ -1,6 +1,10 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module';
+import { ListingModule } from './listing/listing.module';
+import { ProductModule } from './product/product.module';
+import { PricingModule } from './pricing/pricing.module';
+import { OrderModule } from './order/order.module';
 
 @Module({
   imports: [
@@ -15,6 +19,10 @@ import { AuthModule } from './auth/auth.module';
       synchronize: true, // dev only
     }),
     AuthModule,
+    ListingModule,
+    ProductModule,
+    PricingModule,
+    OrderModule,
   ],
 })
 export class AppModule {}
