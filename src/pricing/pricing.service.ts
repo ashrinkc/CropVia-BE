@@ -23,4 +23,9 @@ export class PricingService {
       where: { listing: { id: listingId } },
     });
   }
+
+  async remove(id: number) {
+  await this.pricingRepo.delete(id);
+  return { success: true };
+}
 }

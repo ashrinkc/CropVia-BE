@@ -63,9 +63,48 @@ export class ListingService {
   });
 }
 
-  findAll() {
-    return this.listingRepo.find();
-  }
+  async findAll() {
+  const listings = await this.listingRepo.find({
+    relations: ["prices"],
+  });
+
+  const now = new Date();
+
+  return listings.map(listing => {
+    const prices = listing.prices;
+
+    
+    const current = prices
+      .filter(p => new Date(p.startDate) <= now)
+      .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime())[0];
+
+    const future = prices
+      .filter(p => new Date(p.startDate) > now)
+      .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())[0];
+
+    return {
+      ...listing,
+      currentPrice: current?.price,
+      nextPrice: future?.price,
+      nextDate: future?.startDate,
+    };
+  });
+}
+
+async update(id: number, data: any) {
+  await this.listingRepo.update(id, {
+    ...(data.productName && { productName: data.productName }),
+    ...(data.unit && { unit: data.unit }),
+    ...(data.availableQuantity !== undefined && { availableQuantity: data.availableQuantity }),
+    ...(data.status && { status: data.status }),
+  });
+  return this.listingRepo.findOne({ where: { id }, relations: ['prices'] });
+}
+
+async remove(id: number) {
+  await this.listingRepo.delete(id);
+  return { success: true };
+}
 
   updateStock(id: number, quantity: number) {
     return this.listingRepo.update(id, {

@@ -5,9 +5,11 @@ import { ListingModule } from './listing/listing.module';
 import { ProductModule } from './product/product.module';
 import { PricingModule } from './pricing/pricing.module';
 import { OrderModule } from './order/order.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
+    ScheduleModule.forRoot(),
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: 'localhost',
