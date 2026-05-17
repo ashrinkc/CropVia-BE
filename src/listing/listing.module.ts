@@ -5,9 +5,10 @@ import { FarmerListing } from './listing.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Product } from 'src/product/product.entity';
 import { ListingPrice } from 'src/pricing/pricing.entity';
+import { User } from 'src/auth/user.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([FarmerListing, ListingPrice])],
+  imports: [TypeOrmModule.forFeature([FarmerListing, ListingPrice, User])],
   controllers: [ListingController],
   providers: [ListingService],
 })

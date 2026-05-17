@@ -3,6 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { FarmerListing } from "./listing.entity";
 import { Repository } from "typeorm";
 import { ListingPrice } from "src/pricing/pricing.entity";
+import { User } from "src/auth/user.entity";
 
 @Injectable()
 export class ListingService {
@@ -12,9 +13,13 @@ export class ListingService {
 
      @InjectRepository(ListingPrice)
     private priceRepo: Repository<ListingPrice>,
+
+     @InjectRepository(User)
+    private userRepo: Repository<User>,
   ) {}
 
   async create(data: any) {
+    
     // 1. CREATE LISTING
     const listing = this.listingRepo.create({
       farmerId: data.farmerId,
@@ -29,7 +34,7 @@ export class ListingService {
     await this.priceRepo.save({
       listing: savedListing,
       price: data.price,
-      startDate: data.startDate,
+      startDate: new Date(data.startDate),
     });
 
     return savedListing;
@@ -63,30 +68,44 @@ export class ListingService {
   });
 }
 
-  async findAll() {
+  // listing.service.ts — update findAll and findByFarmer to join user
+async findAll() {
   const listings = await this.listingRepo.find({
     relations: ["prices"],
+    where: { status: "ACTIVE" },
   });
 
-  const now = new Date();
+  // Get all unique farmerIds
+  const farmerIds = [...new Set(listings.map(l => l.farmerId))];
 
+  // Fetch farmer locations
+  const farmers = await this.userRepo.find({
+    where: farmerIds.map(id => ({ id })),
+    select: ["id", "name", "latitude", "longitude"],
+  });
+
+  const farmerMap = Object.fromEntries(farmers.map(f => [f.id, f]));
+
+  const now = new Date();
   return listings.map(listing => {
     const prices = listing.prices;
-
-    
     const current = prices
       .filter(p => new Date(p.startDate) <= now)
       .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime())[0];
-
     const future = prices
       .filter(p => new Date(p.startDate) > now)
       .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())[0];
+
+    const farmer = farmerMap[listing.farmerId];
 
     return {
       ...listing,
       currentPrice: current?.price,
       nextPrice: future?.price,
       nextDate: future?.startDate,
+      farmerName: farmer?.name,
+      farmerLatitude: farmer?.latitude,
+      farmerLongitude: farmer?.longitude,
     };
   });
 }

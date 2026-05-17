@@ -18,4 +18,13 @@ export class User {
 
   @Column()
   role!: Role;
+
+  @Column({ default: "ACTIVE" })
+status!: string;
+
+@Column({ type: 'float', nullable: true })
+latitude!: number | null;
+
+@Column({ type: 'float', nullable: true })
+longitude!: number | null;
 }

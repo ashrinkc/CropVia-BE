@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './user.entity';
@@ -29,6 +29,10 @@ export class AuthService {
 
     if (!user) return { message: 'User not found' };
 
+     if (user.status === "INACTIVE") {
+    throw new UnauthorizedException("Your account has been deactivated. Please contact support.");
+  }
+
     const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) return { message: 'Invalid credentials' };
@@ -49,4 +53,14 @@ export class AuthService {
       access_token: token,
     };
   }
+
+  // auth.service.ts — add this
+async updateProfile(id: number, data: any) {
+  await this.userRepo.update(id, {
+    ...(data.latitude !== undefined && { latitude: data.latitude }),
+    ...(data.longitude !== undefined && { longitude: data.longitude }),
+    ...(data.name && { name: data.name }),
+  });
+  return this.userRepo.findOne({ where: { id } });
+}
 }
